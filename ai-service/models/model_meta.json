@@ -1,0 +1,82 @@
+{
+  "trainedAt": "2026-12-25T13:30:07.732344+00:00",
+  "totalSamples": 220,
+  "verifiedFeedbackSamples": 0,
+  "categoryMap": {
+    "Water Availability": [
+      "No drinking water available",
+      "Water dispenser empty",
+      "Interrupted water supply",
+      "Insufficient water supply"
+    ],
+    "Water Quality": [
+      "Dirty or muddy water",
+      "Unpleasant smell",
+      "Unusual taste",
+      "Discolored water",
+      "Suspected contamination"
+    ],
+    "Tap and Dispenser Problems": [
+      "Broken water tap",
+      "Water leakage",
+      "Dispenser not working",
+      "Low water flow",
+      "Damaged water cooler"
+    ],
+    "Water Purification Issues": [
+      "Purifier not working",
+      "Filter replacement required",
+      "Purification system malfunction",
+      "Maintenance overdue"
+    ],
+    "Cleanliness and Hygiene": [
+      "Dirty water tank",
+      "Unclean drinking area",
+      "Dirty dispenser",
+      "Waste accumulation near water station"
+    ]
+  },
+  "categoryDistribution": {
+    "Water Quality": 50,
+    "Tap and Dispenser Problems": 50,
+    "Water Availability": 40,
+    "Water Purification Issues": 40,
+    "Cleanliness and Hygiene": 40
+  },
+  "subcategoryDistribution": {
+    "No drinking water available": 10,
+    "Water dispenser empty": 10,
+    "Interrupted water supply": 10,
+    "Insufficient water supply": 10,
+    "Dirty or muddy water": 10,
+    "Unpleasant smell": 10,
+    "Unusual taste": 10,
+    "Discolored water": 10,
+    "Suspected contamination": 10,
+    "Broken water tap": 10,
+    "Water leakage": 10,
+    "Dispenser not working": 10,
+    "Low water flow": 10,
+    "Damaged water cooler": 10,
+    "Purifier not working": 10,
+    "Filter replacement required": 10,
+    "Purification system malfunction": 10,
+    "Maintenance overdue": 10,
+    "Dirty water tank": 10,
+    "Unclean drinking area": 10,
+    "Dirty dispenser": 10,
+    "Waste accumulation near water station": 10
+  },
+  "priorityDistribution": {
+    "High": 80,
+    "Medium": 76,
+    "Urgent": 40,
+    "Low": 24
+  },
+  "categoryHoldoutAccuracy": 0.8864,
+  "categoryMacroF1": 0.8904,
+  "subcategoryHoldoutAccuracy": 0.7273,
+  "subcategoryMacroF1": 0.7199,
+  "priorityHoldoutAccuracy": 0.3409,
+  "priorityMacroF1": 0.2454
+}

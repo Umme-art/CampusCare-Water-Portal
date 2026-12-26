@@ -1,0 +1,15 @@
+node_modules/
+client/node_modules/
+client/dist/
+client/.vite/
+server/node_modules/
+.env
+server/.env
+ai-service/.env
+server/.mongodb-data/
+server/uploads/*
+!server/uploads/.gitkeep
+__pycache__/
+*.pyc
+*.pyo
+*.log

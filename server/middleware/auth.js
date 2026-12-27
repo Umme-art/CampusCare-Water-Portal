@@ -1,5 +1,6 @@
 const jwt = require('jsonwebtoken');
 const User = require('../models/User');
+const { isEmailVerificationRequired } = require('../services/emailService');
 
 const STUDENT_COOKIE_NAME = 'campuscare_student_session';
 
@@ -52,7 +53,11 @@ async function protect(req, res, next) {
         message: 'Your account has been suspended. Please contact college administration.',
       });
     }
-    if (user.role === 'student' && user.isEmailVerified !== true) {
+    if (
+      user.role === 'student' &&
+      isEmailVerificationRequired() &&
+      user.isEmailVerified !== true
+    ) {
       return res.status(403).json({
         message: 'Please verify your email before logging in.',
         emailNotVerified: true,
@@ -75,7 +80,7 @@ async function optionalAuth(req, _res, next) {
       if (
         user &&
         user.isActive !== false &&
-        (user.role !== 'student' || user.isEmailVerified === true)
+        (user.role !== 'student' || !isEmailVerificationRequired() || user.isEmailVerified === true)
       ) {
         req.user = user;
       }

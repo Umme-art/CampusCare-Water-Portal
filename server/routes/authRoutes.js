@@ -15,6 +15,7 @@ const {
 } = require('../utils/studentValidation');
 const {
   isEmailConfigured,
+  isEmailVerificationRequired,
   getVerificationExpiryMinutes,
   getResendCooldownSeconds,
   sendVerificationEmail,
@@ -77,6 +78,7 @@ router.get('/validation-config', (_req, res) => {
   res.json({
     ...getPublicValidationConfig(),
     smtpConfigured: isEmailConfigured(),
+    emailVerificationRequired: isEmailVerificationRequired(),
   });
 });
 
@@ -134,7 +136,8 @@ router.post('/register', async (req, res, next) => {
     }
 
     const passwordHash = await User.hashPassword(password);
-    const { rawToken, tokenHash, expiresAt, expiresMinutes } = generateEmailVerificationToken();
+    const requireVerification = isEmailVerificationRequired();
+    const tokenData = requireVerification ? generateEmailVerificationToken() : null;
 
     let user;
     try {
@@ -148,10 +151,10 @@ router.post('/register', async (req, res, next) => {
         passwordHash,
         isEmailVerified: false,
         emailVerifiedAt: null,
-        emailVerificationTokenHash: tokenHash,
-        emailVerificationExpiresAt: expiresAt,
+        emailVerificationTokenHash: tokenData ? tokenData.tokenHash : null,
+        emailVerificationExpiresAt: tokenData ? tokenData.expiresAt : null,
         emailVerificationUsed: false,
-        emailVerificationLastSentAt: new Date(),
+        emailVerificationLastSentAt: tokenData ? new Date() : null,
       });
     } catch (createErr) {
       if (createErr.code === 11000) {
@@ -172,12 +175,27 @@ router.post('/register', async (req, res, next) => {
 
     await flushDB();
 
-    const verificationUrl = buildVerificationUrl(rawToken);
+    if (!requireVerification) {
+      // SMTP is not configured / verification not required: keep isEmailVerified honest (false)
+      // while allowing the validated student to sign in immediately without a dead-end prompt.
+      const token = signToken(user, false);
+      res.cookie(STUDENT_COOKIE_NAME, token, getStudentCookieOptions(false));
+      return res.status(201).json({
+        message: 'Student registered successfully.',
+        requiresEmailVerification: false,
+        emailSent: false,
+        smtpConfigured: isEmailConfigured(),
+        token,
+        user: formatUserResponse(user),
+      });
+    }
+
+    const verificationUrl = buildVerificationUrl(tokenData.rawToken);
     const emailResult = await sendVerificationEmail({
       to: user.email,
       fullName: user.fullName,
       verificationUrl,
-      expiresMinutes,
+      expiresMinutes: tokenData.expiresMinutes,
     });
 
     const message = emailResult.sent
@@ -384,7 +402,11 @@ router.post('/login', async (req, res, next) => {
       });
     }
 
-    if (user.role === 'student' && user.isEmailVerified !== true) {
+    if (
+      user.role === 'student' &&
+      isEmailVerificationRequired() &&
+      user.isEmailVerified !== true
+    ) {
       return res.status(403).json({
         code: 'EMAIL_NOT_VERIFIED',
         emailNotVerified: true,

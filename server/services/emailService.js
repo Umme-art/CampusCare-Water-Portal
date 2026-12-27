@@ -17,6 +17,14 @@ function isEmailConfigured() {
   return Boolean(cfg.host && cfg.user && cfg.pass);
 }
 
+function isEmailVerificationRequired() {
+  const flag = String(process.env.REQUIRE_EMAIL_VERIFICATION || '').trim().toLowerCase();
+  if (flag === 'true') return true;
+  if (flag === 'false') return false;
+  // Automatically enforce email verification only when SMTP delivery is configured
+  return isEmailConfigured();
+}
+
 function getVerificationExpiryMinutes() {
   const parsed = parseInt(process.env.EMAIL_VERIFICATION_EXPIRES_MINUTES || '60', 10);
   return Number.isFinite(parsed) && parsed > 0 ? parsed : 60;
@@ -120,6 +128,7 @@ async function sendVerificationEmail({ to, fullName, verificationUrl, expiresMin
 
 module.exports = {
   isEmailConfigured,
+  isEmailVerificationRequired,
   getVerificationExpiryMinutes,
   getResendCooldownSeconds,
   sendVerificationEmail,

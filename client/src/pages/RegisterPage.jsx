@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import { Link, Navigate } from 'react-router-dom';
+import { Link, Navigate, useNavigate } from 'react-router-dom';
 import {
   UserPlus,
   CheckCircle2,
@@ -44,8 +44,10 @@ function FieldStatus({ touched, value, validation, validLabel }) {
 export default function RegisterPage() {
   const { studentUser, register } = useAuth();
   const toast = useToast();
+  const navigate = useNavigate();
 
   const [usnConfig, setUsnConfig] = useState(DEFAULT_USN_CONFIG);
+  const [emailVerificationRequired, setEmailVerificationRequired] = useState(false);
   const [form, setForm] = useState({
     fullName: '',
     studentId: '',
@@ -70,6 +72,7 @@ export default function RegisterPage() {
       .getValidationConfig()
       .then((cfg) => {
         if (cfg?.usn) setUsnConfig(cfg.usn);
+        setEmailVerificationRequired(Boolean(cfg?.emailVerificationRequired));
       })
       .catch(() => {});
   }, []);
@@ -132,6 +135,11 @@ export default function RegisterPage() {
     setSubmitting(true);
     try {
       const res = await register(trimmedPayload);
+      if (!res?.requiresEmailVerification && res?.token) {
+        toast.success('Registration successful! Welcome to CampusCare.');
+        navigate('/student/dashboard', { replace: true });
+        return;
+      }
       setResendFeedback({ type: '', text: '' });
       setPendingVerification({
         email: res.email || trimmedPayload.email,
@@ -393,7 +401,11 @@ export default function RegisterPage() {
                   touched={touched.email}
                   value={form.email}
                   validation={emailCheck}
-                  validLabel="Valid email format (verification required)"
+                  validLabel={
+                    emailVerificationRequired
+                      ? 'Valid email format (verification required)'
+                      : 'Valid email format'
+                  }
                 />
               )}
             </div>
